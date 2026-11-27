@@ -13,6 +13,7 @@ import hashlib
 import html
 import re
 import sys
+import time
 import urllib.request
 
 URL = "https://www.concert-news.de/konzertkalender/"
@@ -22,6 +23,8 @@ TAG_RE = re.compile(r"<[^>]+>")
 PRESENTS_RE = re.compile(r"^\s*präsentiert:\s*", re.IGNORECASE)
 HEAD_SPLIT_RE = re.compile(r"\s[-–|+]\s|[:(]")
 SIMILARITY = 0.85
+RETRIES = 3
+RETRY_DELAY = 30  # Sekunden
 
 
 def fetch(url):
@@ -163,11 +166,22 @@ def main():
 
     if args.input:
         with open(args.input, encoding="utf-8") as f:
-            page = f.read()
+            events = parse(f.read())
     else:
-        page = fetch(URL)
+        # Die Seite liefert gelegentlich kurzzeitig keinen Kalender – dann erneut versuchen
+        for attempt in range(1, RETRIES + 1):
+            try:
+                page = fetch(URL)
+                events = parse(page)
+                if events:
+                    break
+                print(f"Versuch {attempt}: keine Termine ({len(page)} Bytes: {page[:200]!r})", file=sys.stderr)
+            except OSError as e:
+                events = []
+                print(f"Versuch {attempt}: {e}", file=sys.stderr)
+            if attempt < RETRIES:
+                time.sleep(RETRY_DELAY)
 
-    events = parse(page)
     if not events:
         sys.exit("Keine Termine gefunden – hat sich das Seitenformat geändert?")
 
