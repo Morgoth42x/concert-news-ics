@@ -38,7 +38,7 @@ Python standard library only, no dependencies.
 
 ## Subscribing
 
-GitHub Actions regenerates the calendar twice a day and publishes it via GitHub Pages:
+GitHub Actions regenerates the calendar every 6 hours and publishes it via GitHub Pages:
 
 - Subscription URL: `https://morgoth42x.github.io/concert-news-ics/konzerte.ics`
 - Landing page with subscribe button: https://morgoth42x.github.io/concert-news-ics/
@@ -48,7 +48,7 @@ GitHub Actions regenerates the calendar twice a day and publishes it via GitHub 
 - **iPhone:** Settings → Apps → Calendar → Accounts → Add Account → Other → Add Subscribed Calendar.
 - **Google Calendar:** Other calendars → "+" → From URL.
 
-The workflow (`.github/workflows/pages.yml`) runs at 04:17 and 16:17 UTC, after every push, and manually via `gh workflow run pages.yml`. To keep GitHub from disabling the schedule after 60 days of inactivity, the workflow re-enables itself on every scheduled run.
+The workflow (`.github/workflows/pages.yml`) runs every 6 hours (minute 17, UTC), after every push, and manually via `gh workflow run pages.yml`. concert-news.de shows some GitHub servers a bot-protection page instead of the calendar. The script then retries up to three times; if that fails, the run is skipped without error (warning in the log) and the last published file stays online. To keep GitHub from disabling the schedule after 60 days of inactivity, the workflow re-enables itself on every scheduled run.
 
 Alternatively locally via cron and your own web space:
 

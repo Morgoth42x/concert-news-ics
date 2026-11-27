@@ -38,7 +38,7 @@ Nur Python-Standardbibliothek, keine Abhängigkeiten.
 
 ## Als Abo nutzen
 
-Der Kalender wird per GitHub Actions zweimal täglich neu erzeugt und über GitHub Pages veröffentlicht:
+Der Kalender wird per GitHub Actions alle 6 Stunden neu erzeugt und über GitHub Pages veröffentlicht:
 
 - Abo-URL: `https://morgoth42x.github.io/concert-news-ics/konzerte.ics`
 - Startseite mit Abo-Button: https://morgoth42x.github.io/concert-news-ics/
@@ -48,7 +48,7 @@ Der Kalender wird per GitHub Actions zweimal täglich neu erzeugt und über GitH
 - **iPhone:** Einstellungen → Apps → Kalender → Accounts → Account hinzufügen → Andere → Kalenderabo hinzufügen.
 - **Google Kalender:** Weitere Kalender → „+“ → Per URL.
 
-Der Workflow (`.github/workflows/pages.yml`) läuft um 04:17 und 16:17 UTC, nach jedem Push und manuell über `gh workflow run pages.yml`. Damit GitHub den Zeitplan nicht nach 60 Tagen Inaktivität abschaltet, aktiviert ihn der Workflow bei jedem geplanten Lauf neu.
+Der Workflow (`.github/workflows/pages.yml`) läuft alle 6 Stunden (Minute 17, UTC), nach jedem Push und manuell über `gh workflow run pages.yml`. concert-news.de zeigt manchen GitHub-Servern eine Bot-Schutz-Seite statt des Kalenders. Das Skript versucht es dann bis zu dreimal; klappt es nicht, wird der Lauf ohne Fehler übersprungen (Warnung im Log), und die zuletzt veröffentlichte Datei bleibt online. Damit GitHub den Zeitplan nicht nach 60 Tagen Inaktivität abschaltet, aktiviert ihn der Workflow bei jedem geplanten Lauf neu.
 
 Alternativ lokal per Cron und eigenem Webspace:
 
