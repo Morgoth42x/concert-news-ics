@@ -1,0 +1,54 @@
+name: Kalender aktualisieren
+
+on:
+  schedule:
+    - cron: "17 4,16 * * *"   # zweimal täglich (UTC)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write   # für das Wieder-Aktivieren des Zeitplans (siehe unten)
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kalender erzeugen
+        env:
+          TZ: Europe/Berlin
+        run: |
+          mkdir -p _site
+          cp site/index.html _site/
+          python concert_news_ics.py -o _site/konzerte.ics
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+      # GitHub deaktiviert Zeitpläne in öffentlichen Repos nach 60 Tagen ohne Aktivität.
+      # Das erneute Aktivieren per API setzt diesen Zähler zurück.
+      - name: Zeitplan aktiv halten
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"

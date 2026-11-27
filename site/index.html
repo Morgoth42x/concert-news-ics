@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konzerte Hamburg – iCal</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+  code { word-break: break-all; }
+  a.button { display: inline-block; padding: .6rem 1rem; border-radius: .5rem; background: #2563eb; color: #fff; text-decoration: none; }
+</style>
+</head>
+<body>
+<h1>Konzerte Hamburg als Kalender-Abo</h1>
+<p>Inoffizieller iCal-Export des <a href="https://www.concert-news.de/konzertkalender/">Konzertkalenders von concert-news.de</a>, zweimal täglich aktualisiert.</p>
+<p><a class="button" id="webcal" href="konzerte.ics">Kalender abonnieren</a></p>
+<p>Oder diese Adresse manuell in der Kalender-App als Abo eintragen:<br><code id="url">konzerte.ics</code></p>
+<script>
+  const url = new URL("konzerte.ics", location.href).href;
+  document.getElementById("url").textContent = url;
+  document.getElementById("webcal").href = url.replace(/^https?:/, "webcal:");
+</script>
+</body>
+</html>
