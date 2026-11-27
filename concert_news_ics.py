@@ -25,6 +25,7 @@ HEAD_SPLIT_RE = re.compile(r"\s[-–|+]\s|[:(]")
 SIMILARITY = 0.85
 RETRIES = 3
 RETRY_DELAY = 30  # Sekunden
+EXIT_BLOCKED = 3
 
 
 def fetch(url):
@@ -168,6 +169,7 @@ def main():
         with open(args.input, encoding="utf-8") as f:
             events = parse(f.read())
     else:
+        page = ""
         # Die Seite liefert gelegentlich kurzzeitig keinen Kalender – dann erneut versuchen
         for attempt in range(1, RETRIES + 1):
             try:
@@ -183,6 +185,10 @@ def main():
                 time.sleep(RETRY_DELAY)
 
     if not events:
+        if not args.input and "Konzertkalender" not in page:
+            # Statt der Seite kam z. B. eine Bot-Schutz-Seite – vorübergehend, kein Formatproblem
+            print("Seite nicht erreichbar (Bot-Schutz?) – keine Ausgabe erzeugt", file=sys.stderr)
+            sys.exit(EXIT_BLOCKED)
         sys.exit("Keine Termine gefunden – hat sich das Seitenformat geändert?")
 
     if not args.no_dedupe:

@@ -2,7 +2,7 @@ name: Kalender aktualisieren
 
 on:
   schedule:
-    - cron: "17 4,16 * * *"   # zweimal täglich (UTC)
+    - cron: "17 */6 * * *"   # alle 6 Stunden (UTC)
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,19 +30,32 @@ jobs:
         with:
           python-version: "3.12"
 
+      # concert-news.de zeigt manchen GitHub-Servern eine Bot-Schutz-Seite. Dann (Exit-Code 3)
+      # wird nichts veröffentlicht, die bisherige Datei bleibt online, und der Lauf gilt nicht
+      # als Fehler. Echte Fehler (z. B. geändertes Seitenformat) lassen den Lauf weiter scheitern.
       - name: Kalender erzeugen
+        id: build
         env:
           TZ: Europe/Berlin
         run: |
           mkdir -p _site
           cp site/index.html _site/
-          python concert_news_ics.py -o _site/konzerte.ics
+          rc=0
+          python concert_news_ics.py -o _site/konzerte.ics || rc=$?
+          if [ "$rc" = 3 ]; then
+            echo "::warning::concert-news.de hat den Abruf blockiert – Kalender bleibt beim letzten Stand"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" != 0 ]; then
+            exit "$rc"
+          fi
 
-      - uses: actions/upload-pages-artifact@v5
+      - if: steps.build.outputs.skip != 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
       - id: deployment
+        if: steps.build.outputs.skip != 'true'
         uses: actions/deploy-pages@v5
 
       # GitHub deaktiviert Zeitpläne in öffentlichen Repos nach 60 Tagen ohne Aktivität.
