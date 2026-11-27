@@ -53,7 +53,7 @@ The workflow (`.github/workflows/pages.yml`) runs at 04:17 and 16:17 UTC, after 
 Alternatively locally via cron and your own web space:
 
 ```cron
-0 */12 * * * /Users/stephan/concert-news/concert_news_ics.py -o /path/to/webroot/konzerte.ics
+0 */12 * * * $HOME/concert-news/concert_news_ics.py -o /path/to/webroot/konzerte.ics
 ```
 
 For a one-off import, just double-click the `.ics` file to open it in Calendar.app.
